@@ -74,7 +74,28 @@ drop.addEventListener("drop", event => {
   if (!controls.disabled) addFiles(event.dataTransfer.files);
 });
 
-function addResult(file, archive, error) {
+const exportsStorageKey = "postcard_exports";
+
+function loadSavedExports() {
+  try {
+    const raw = sessionStorage.getItem(exportsStorageKey);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveExport(entry) {
+  try {
+    const items = loadSavedExports();
+    items.push(entry);
+    sessionStorage.setItem(exportsStorageKey, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function addResult(file, archive, error, persist = true) {
   const row = document.createElement("li");
   const name = document.createElement("span");
   name.textContent = file.name;
@@ -94,6 +115,13 @@ function addResult(file, archive, error) {
   }
   exportsList.prepend(row);
   results.hidden = false;
+  if (persist && archive) {
+    saveExport({ fileName: file.name, archive });
+  }
+}
+
+for (const item of loadSavedExports()) {
+  addResult({ name: item.fileName }, item.archive, null, false);
 }
 
 async function renderCard(options) {

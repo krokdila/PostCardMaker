@@ -2,6 +2,8 @@
 
 import json
 import logging
+import re
+import secrets
 from pathlib import Path
 from queue import SimpleQueue
 from tempfile import TemporaryDirectory
@@ -9,8 +11,8 @@ from threading import Thread
 from typing import Annotated, Literal
 from urllib.parse import quote
 
-from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
@@ -23,7 +25,30 @@ from .templates_registry import load_templates
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 STATIC_DIR = BASE_DIR / "static"
 PROGRESS_MEDIA_TYPE = "application/x-ndjson"
+SESSION_COOKIE = "postcard_session"
+_SESSION_RE = re.compile(r"^[a-f0-9]{32}$")
 logger = logging.getLogger(__name__)
+
+
+def _get_session_id(request: Request) -> str | None:
+    token = request.cookies.get(SESSION_COOKIE, "")
+    return token if _SESSION_RE.match(token) else None
+
+
+def _get_or_create_session(request: Request) -> tuple[str, bool]:
+    token = _get_session_id(request)
+    if token:
+        return token, False
+    return secrets.token_hex(16), True
+
+
+def _set_session_cookie(response: Response, session_id: str) -> None:
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=session_id,
+        httponly=True,
+        samesite="lax",
+    )
 
 
 def render_events(render_card, pdf_count: int, mockup_count: int):
@@ -69,8 +94,12 @@ def create_app(output: Path = BASE_DIR / "output") -> FastAPI:
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/")
-    def index():
-        return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+    def index(request: Request):
+        session_id, is_new = _get_or_create_session(request)
+        response = FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+        if is_new:
+            _set_session_cookie(response, session_id)
+        return response
 
     @app.post("/api/render", status_code=201)
     def render(
@@ -90,13 +119,17 @@ def create_app(output: Path = BASE_DIR / "output") -> FastAPI:
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, "Файл превышает 30 МБ.")
 
+        session_id, is_new = _get_or_create_session(request)
+        session_output = (output / session_id).resolve()
+        session_output.mkdir(parents=True, exist_ok=True)
+
         def render_card(progress=None):
-            with TemporaryDirectory(prefix=".upload-", dir=output) as staging:
+            with TemporaryDirectory(prefix=".upload-", dir=session_output) as staging:
                 source = Path(staging) / f"source{extension}"
                 source.write_bytes(data)
                 try:
                     archive = export_card(
-                        source, filename, output, templates, mockups,
+                        source, filename, session_output, templates, mockups,
                         dpi=dpi, fit_mode=fit, mockup_format=mockup_format, progress=progress,
                     )
                 except (UnidentifiedImageError, Image.DecompressionBombError) as error:
@@ -106,19 +139,27 @@ def create_app(output: Path = BASE_DIR / "output") -> FastAPI:
             return {"name": archive.name, "url": f"/download/{record}/{name}"}
 
         if PROGRESS_MEDIA_TYPE in request.headers.get("accept", ""):
-            return StreamingResponse(
+            response = StreamingResponse(
                 render_events(render_card, len(templates), len(mockups)),
                 media_type=PROGRESS_MEDIA_TYPE,
                 headers={"Cache-Control": "no-store"},
             )
-        return render_card()
+        else:
+            response = JSONResponse(render_card(), status_code=201)
+        if is_new:
+            _set_session_cookie(response, session_id)
+        return response
 
     @app.get("/download/{record}/{name}")
-    def download(record: str, name: str):
-        directory = (output / record).resolve()
+    def download(request: Request, record: str, name: str):
+        session_id = _get_session_id(request)
+        if not session_id:
+            raise HTTPException(404, "Архив не найден.")
+        session_output = (output / session_id).resolve()
+        directory = (session_output / record).resolve()
         archive = (directory / name).resolve()
         if (
-            directory.parent != output or record.startswith(".") or archive.parent != directory
+            directory.parent != session_output or record.startswith(".") or archive.parent != directory
             or archive.suffix != ".zip" or not archive.is_file()
         ):
             raise HTTPException(404, "Архив не найден.")
