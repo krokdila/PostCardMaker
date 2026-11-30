@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PostCardMaker · Создание открыток</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame wordmark">PostCardMaker</div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Создание открыток</h1>
+      <p>Загрузите лицевую сторону открытки для печати и мокапов.</p>
+    </div>
+    <div class="layout">
+      <section class="workspace" aria-labelledby="upload-title">
+        <h2 id="upload-title">Исходное изображение</h2>
+        <form id="render-form">
+          <fieldset id="form-controls">
+            <label class="drop" id="drop" for="images">
+              <input type="file" id="images" multiple
+                     accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.bmp"
+                     aria-label="Выбрать изображения" aria-describedby="formats">
+              <strong>Выбрать изображения</strong>
+              <span>или перетащите их сюда</span>
+              <small id="formats">JPG, PNG, WebP, TIFF, BMP · до 30 МБ на файл</small>
+            </label>
+            <p class="message error" id="file-error" role="alert" hidden></p>
+            <ul class="files" id="files" aria-label="Выбранные изображения" hidden></ul>
+            <details class="settings">
+              <summary>Параметры экспорта</summary>
+              <div class="fields">
+                <label>Разрешение PDF
+                  <select name="dpi">
+                    <option value="150">150 DPI</option>
+                    <option value="300" selected>300 DPI</option>
+                    <option value="600">600 DPI</option>
+                  </select>
+                </label>
+                <label>Посадка в PDF
+                  <select name="fit">
+                    <option value="crop">Заполнить область</option>
+                    <option value="contain">Вписать целиком</option>
+                  </select>
+                </label>
+                <label>Формат мокапов
+                  <select name="mockup_format">
+                    <option value="jpg">JPG</option>
+                    <option value="png">PNG</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+            <button class="primary" type="submit" id="submit" disabled>Собрать открытки</button>
+          </fieldset>
+        </form>
+        <div class="loader" id="loader" hidden>
+          <p class="loader-file" id="loader-file"></p>
+          <div class="loader-details">
+            <p id="loader-stage" aria-live="polite"></p>
+            <span id="loader-count" aria-hidden="true"></span>
+          </div>
+          <progress id="loader-progress" aria-label="Ход обработки"></progress>
+        </div>
+        <p class="message" id="status" role="status"></p>
+        <noscript><p>Включите JavaScript, чтобы загружать изображения и скачивать ZIP.</p></noscript>
+        <section class="results" id="results" aria-labelledby="results-title" hidden>
+          <h2 id="results-title">Результаты</h2>
+          <ul class="files" id="exports"></ul>
+        </section>
+      </section>
+      <aside class="pack" aria-labelledby="pack-title">
+        <h2 id="pack-title">Что будет в ZIP</h2>
+        <dl>
+          <div><dt>Три PDF для печати</dt><dd>5 × 7 дюймов, A4 и US Letter</dd></div>
+          <div><dt>Семь мокапов Studio Minimal</dt><dd>3750 × 3750 пикселей</dd></div>
+          <div><dt>Изображение для печати</dt><dd>JPG</dd></div>
+        </dl>
+        <a class="preview" href="/static/studio-minimal.jpg" target="_blank" rel="noopener"
+           aria-label="Посмотреть превью семи мокапов Studio Minimal">
+          <img src="/static/studio-minimal.jpg" alt="Семь шаблонов Studio Minimal с белыми открытками"
+               width="1560" height="780">
+        </a>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

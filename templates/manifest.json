@@ -1,0 +1,28 @@
+{
+  "default_templates": ["flat_5x7", "folded_a4", "folded_us_letter"],
+  "templates": [
+    {
+      "id": "flat_5x7",
+      "label": "Flat 5×7 in",
+      "file": "flat_5x7.pdf",
+      "suffix": "Flat_5x7in",
+      "placement": "full"
+    },
+    {
+      "id": "folded_a4",
+      "label": "Folded A4",
+      "file": "a4_folded_web.pdf",
+      "suffix": "Folded_A4",
+      "placement": "rect",
+      "rect": [421.2, 45.24, 781.56, 550.2]
+    },
+    {
+      "id": "folded_us_letter",
+      "label": "Folded US Letter",
+      "file": "us_letter_folded_web.pdf",
+      "suffix": "Folded_US_Letter",
+      "placement": "rect",
+      "rect": [396, 53.64, 756.36, 558.36]
+    }
+  ]
+}

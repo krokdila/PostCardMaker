@@ -1,0 +1,71 @@
+{
+  "id": "preview",
+  "stem": "preview",
+  "job_id": null,
+  "created": "2026-11-29T18:36:12",
+  "source_ext": "jpg",
+  "source_size": 256667,
+  "source_pixels": [
+    1500,
+    2100
+  ],
+  "templates": [
+    "flat_5x7",
+    "folded_a4",
+    "folded_us_letter"
+  ],
+  "pdfs": [
+    "preview_Flat_5x7in.pdf",
+    "preview_Folded_A4.pdf",
+    "preview_Folded_US_Letter.pdf"
+  ],
+  "jpg": "preview.jpg",
+  "mockups": [
+    "mockup/preview_Mockup_Minimal_1.jpg",
+    "mockup/preview_Mockup_Minimal_2.jpg",
+    "mockup/preview_Mockup_Minimal_3.jpg",
+    "mockup/preview_Mockup_Minimal_5.jpg",
+    "mockup/preview_Mockup_Minimal_6.jpg",
+    "mockup/preview_Mockup_Minimal_7.jpg",
+    "mockup/preview_Mockup_Minimal_8.jpg"
+  ],
+  "zip": "preview.zip",
+  "zip_size": 7741293,
+  "reports": [
+    {
+      "pixels": [
+        1500,
+        2100
+      ],
+      "dpi": 300,
+      "source_dpi": 300.0,
+      "upscaled": false,
+      "template": "flat_5x7",
+      "label": "Flat 5×7 in"
+    },
+    {
+      "pixels": [
+        1501,
+        2104
+      ],
+      "dpi": 300,
+      "source_dpi": 299.4,
+      "upscaled": true,
+      "template": "folded_a4",
+      "label": "Folded A4"
+    },
+    {
+      "pixels": [
+        1502,
+        2103
+      ],
+      "dpi": 300,
+      "source_dpi": 299.6,
+      "upscaled": true,
+      "template": "folded_us_letter",
+      "label": "Folded US Letter"
+    }
+  ],
+  "status": "done",
+  "error": null
+}

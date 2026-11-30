@@ -1,0 +1,1 @@
+"""Standalone postcard application package."""

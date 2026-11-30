@@ -1,0 +1,63 @@
+{
+  "default_mockups": [
+    "mockup_minimal_1",
+    "mockup_minimal_2",
+    "mockup_minimal_3",
+    "mockup_minimal_5",
+    "mockup_minimal_6",
+    "mockup_minimal_7",
+    "mockup_minimal_8"
+  ],
+  "mockups": [
+    {
+      "id": "mockup_minimal_1",
+      "label": "Studio Minimal · A card to print",
+      "plate": "studio-minimal/01.png",
+      "mask": "studio-minimal/01.slots.png",
+      "suffix": "Mockup_Minimal_1"
+    },
+    {
+      "id": "mockup_minimal_2",
+      "label": "Studio Minimal · Five files, one card",
+      "plate": "studio-minimal/02.png",
+      "mask": "studio-minimal/02.slots.png",
+      "suffix": "Mockup_Minimal_2"
+    },
+    {
+      "id": "mockup_minimal_3",
+      "label": "Studio Minimal · Two card formats",
+      "plate": "studio-minimal/03.png",
+      "mask": "studio-minimal/03.slots.png",
+      "suffix": "Mockup_Minimal_3"
+    },
+    {
+      "id": "mockup_minimal_5",
+      "label": "Studio Minimal · Where to print",
+      "plate": "studio-minimal/05.png",
+      "mask": "studio-minimal/05.slots.png",
+      "suffix": "Mockup_Minimal_5",
+      "keep_trim": true
+    },
+    {
+      "id": "mockup_minimal_6",
+      "label": "Studio Minimal · Print it or send it",
+      "plate": "studio-minimal/06.png",
+      "mask": "studio-minimal/06.slots.png",
+      "suffix": "Mockup_Minimal_6"
+    },
+    {
+      "id": "mockup_minimal_7",
+      "label": "Studio Minimal · Make the card",
+      "plate": "studio-minimal/07.png",
+      "suffix": "Mockup_Minimal_7",
+      "slots": []
+    },
+    {
+      "id": "mockup_minimal_8",
+      "label": "Studio Minimal · Find your download",
+      "plate": "studio-minimal/08.png",
+      "suffix": "Mockup_Minimal_8",
+      "slots": []
+    }
+  ]
+}
